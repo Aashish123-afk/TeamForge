@@ -11,3 +11,5 @@
 .boot-screen { min-height: 100vh; display: grid; place-items: center; color: #738094; font-size: 12px; }
 @media (max-width: 1100px) { .global-search { width: 150px; } }
 @media (max-width: 850px) { .global-search { display: none; } }
+.brand-lockup, .user-chip { text-decoration: none; color: inherit; }
+.user-chip .avatar { color: #627184; }

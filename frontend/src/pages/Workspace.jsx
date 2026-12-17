@@ -20,7 +20,7 @@ export default function Workspace() {
   const requestedTab = params.get("tab");
   const tab = SUBTABS.includes(requestedTab) ? requestedTab : "Dashboard";
 
-  const teams = useLoad(() => api.get("/teams/mine", { scope: "joined" }), []);
+  const teams = useLoad(() => api.get("/teams/mine", { scope: "all" }), []);
   const list = teams.data || [];
   const team = list.find(t => t.id === teamId);
 

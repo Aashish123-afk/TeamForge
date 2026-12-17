@@ -81,7 +81,7 @@ export default function Tasks({ teamId, role }) {
       )}
 
       <StateBox loading={tasks.loading} error={tasks.error} onRetry={tasks.reload} empty={list.length === 0}
-        emptyText="No tasks match. Create the first task above.">
+        emptyText="No tasks match. Use New task to create one.">
         {list.map(t => (
           <div className="task-full-row ws-task" key={t.id}>
             <span className={`task-check ${t.status === "done" ? "checked" : ""}`}>{t.status === "done" && <Check size={11} />}</span>
