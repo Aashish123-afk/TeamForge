@@ -1,43 +1,21 @@
-﻿backend-cpp/build-msvc/
-build/
-cmake-build-*/
-
-.vs/
-*.suo
-*.user
-*.pdb
-*.ilk
-*.obj
-*.exe
-
-node_modules/
-frontend/node_modules/
-frontend/dist/
-
+﻿# Secrets - never commit. Only *.example files are tracked.
 .env
 .env.*
 !.env.example
 
-*.log
-*.tmp
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
 
-.DS_Store
-Thumbs.db
-
-# Environment secrets
-.env
-.env.*
-!.env.example
-
-# Frontend dependencies and builds
+# Node / frontend build
 node_modules/
 frontend/dist/
 
-# Backend build artifacts
-backend-cpp/build/
-backend-cpp/build-msvc/
-
-# Compiled files
+# Legacy C++ build artifacts
+legacy/backend-cpp/build/
+legacy/backend-cpp/build-msvc/
 *.exe
 *.dll
 *.pdb
@@ -45,11 +23,14 @@ backend-cpp/build-msvc/
 *.obj
 *.lib
 
-# Temporary source backups
-backend-cpp/src/main_backup_*.cpp
-backend-cpp/src/main_checkpoint_*.cpp
-backend-cpp/src/main_preaudit_backup.cpp
+# Local dev database / logs / temp
+*.log
+*.tmp
+mysql-dev-data/
 
-# IDE files
+# IDE / OS
 .vscode/
 .idea/
+.vs/
+.DS_Store
+Thumbs.db

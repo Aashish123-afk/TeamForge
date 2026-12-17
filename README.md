@@ -1,149 +1,59 @@
-# TeamForge — University Student Collaboration Platform
+# TeamForge - Find My Team
 
-TeamForge is a full-stack university student collaboration and teammate-matching platform designed for computer science and engineering students. It enables students to discover innovative technical projects, form teams with complementary skills, manage applications with transactional integrity, and explore foundational Operating Systems and DBMS concurrency principles.
+A university platform to discover teams and teammates, manage teams, collaborate (tasks, polls, announcements) and keep a profile.
+**Stack:** React 18 + Vite (frontend) - Flask + PyMySQL (backend) - MySQL 8. Four primary tabs: **Discover, My Teams, Workspace, Profile**.
+Global items: notification bell with unread count, login/register/logout, global search, avatar, success/error toasts.
 
----
+```
+frontend/   React app            backend/   Flask API (app/routes/*.py, tests/)
+database/   schema.sql, seed.sql scripts/    setup.ps1, start.ps1, make_seed.py
+AI_LOGS/    architecture, API contracts, feature matrix, test report, known issues
+legacy/     original C++ Crow backend, old docs (kept for reference)
+```
 
-## 🌟 Key Features
+## Requirements (Windows 10/11)
+Python 3.10+ (on PATH), Node.js 18+, MySQL 8.0 running locally (the `mysql` client is at `C:\Program Files\MySQL\MySQL Server 8.0\bin`).
 
-### 1. Modern Full-Stack Architecture
-- **Frontend**: High-performance Single Page Application built with **React 18**, **Vite**, **React Router 6**, and modern styling.
-- **Backend**: Native **C++20** multithreaded REST server built with **Crow 1.3.5** and OpenSSL.
-- **Database**: **MySQL 8.0** with InnoDB row-level locking for strict ACID transactional guarantees.
-
-### 2. Core Platform Capabilities
-- **Authentication & Security**: PBKDF2-HMAC-SHA256 password hashing with 600,000 iterations, 16-byte random salts, constant-time verification (`CRYPTO_memcmp`), and 256-bit cryptographic bearer tokens.
-- **Project Discovery & Filtering**: Live search by keywords and category filters (Web, AI/ML, Mobile, Cloud, Cybersecurity, Systems/OS, Blockchain).
-- **Transactional Applications**: Students submit applications with pitches; project leads review requests and accept/reject candidates with capacity invariant enforcement.
-- **Student Profiles & DSA Badges**: Showcase DSA experience levels (`none`, `beginner`, `intermediate`, `advanced`), GitHub repositories, LinkedIn profiles, and verified project history.
-
-### 3. Integrated Operating Systems Demonstrator (`/os-demo`)
-- **CPU Scheduling Algorithms**:
-  - **First-Come, First-Served (FCFS)**: Non-preemptive queue execution.
-  - **Priority Scheduling with Starvation Aging**: Starvation prevention metric dynamically boosts lower-priority process scores over wait ticks.
-  - **Round Robin (Quantum = 2)**: Preemptive time-sliced execution.
-  - **Visual Gantt Charts & Metrics**: Interactive timeline visualization with computed Turnaround Time ($T_i$) and Waiting Time ($W_i$).
-- **Deadlock Detection & Resolution**:
-  - **Wait-For Graph (WFG)**: Cycle detection using Depth-First Search with 3-color cycle detection.
-  - **Victim Selection & Abortion**: Minimum-cost process preemption to break circular wait conditions.
-- **Database Concurrency Controls**:
-  - Real-world contrast between educational simulated algorithms and production ACID row-level locking (`SELECT ... FOR UPDATE`).
-
----
-
-## 🚀 Quick Start Guide
-
-### Prerequisites
-- **Windows 10/11** with PowerShell
-- **MySQL 8.0** running on `127.0.0.1:3306`
-- **Node.js** (v18+) and npm
-- **CMake** (3.20+) and **Visual Studio (MSVC)** for C++ backend compilation
-
----
-
-### Step 1: Database Setup
-1. Launch MySQL and run the hardening migration and seeds:
+## Install (first time) - PowerShell from the repo root
 ```powershell
-# Navigate to project root
-cd C:\Users\7092a\OneDrive\Documents\TeamForge
-
-# Apply database migration and seed data
-Get-Content database/migrations/001_schema_hardening.sql | mysql -u root -p teamforge_db
-Get-Content database/seed.sql | mysql -u root -p teamforge_db
+cd C:\Users\Admin\Desktop\TeamForge
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1          # installs packages, creates backend\.env with a random JWT secret
+notepad backend\.env                                                 # set DB_PASSWORD (and DB_PORT if MySQL is not on 3306)
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -LoadDatabase   # DROPS + recreates teamforge_db, loads schema and seed data
 ```
-
----
-
-### Step 2: Start the C++ Crow Backend
-1. Open a PowerShell terminal and set your MySQL password:
+Manual equivalent:
 ```powershell
-$env:TEAMFORGE_DB_PASSWORD = "your_mysql_password"
-
-# Run the compiled backend executable
-.\backend-cpp\build-msvc\Debug\teamforge.exe
+python -m pip install -r backend\requirements.txt
+cd frontend; npm install; cd ..
+copy backend\.env.example backend\.env      # then edit it (see below)
+Get-Content database\schema.sql -Raw | mysql -u root -p
+Get-Content database\seed.sql   -Raw | mysql -u root -p
 ```
-The Crow engine will start listening on `http://127.0.0.1:18080`.
-Verify health by visiting: `http://127.0.0.1:18080/health`.
+`backend\.env` keys: `DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME`, `JWT_SECRET_KEY` (32+ chars, **required** - the server refuses to start without it; generate with `python -c "import secrets; print(secrets.token_hex(32))"`), `JWT_EXPIRES_HOURS`, `CORS_ORIGINS`, `HOST`, `PORT`. Never commit `.env`.
 
----
-
-### Step 3: Start the React Frontend
-1. Open a second PowerShell terminal:
+## Run
 ```powershell
-cd C:\Users\7092a\OneDrive\Documents\TeamForge\frontend
-
-# Start the Vite development server
-npm run dev
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1      # or double-click start.bat
 ```
-2. Open your browser to: **`http://localhost:5173`**
-
----
-
-## 👥 Demo Test Accounts
-
-The database includes pre-seeded student accounts for instant evaluation (Password for all accounts: **`Password123!`**):
-
-| Student Name | Email | Technical Focus | DSA Level |
-|---|---|---|---|
-| **Aarav Sharma** | `aarav@example.com` | C++ Systems & Backend Lead | Intermediate |
-| **Diya Verma** | `diya@example.com` | React Frontend Developer | Beginner |
-| **Kabir Singh** | `kabir@example.com` | Machine Learning & Databases | Advanced |
-| **Admin Demo** | `admin@example.com` | Platform Administrator | Advanced |
-
-*(Note: The login page includes quick-fill buttons for each test account.)*
-
----
-
-## 🎬 5-Minute Live Demonstration Script
-
-1. **Explore Projects**: Navigate to `/projects`. Use domain pills (e.g. `AI & Machine Learning`, `Systems & OS`) and test the live search bar.
-2. **Student Authentication**: Click **Login** and click the quick demo button for **Aarav (Backend Lead)**.
-3. **Create a Project**: Click **Create Project**, enter title `"Distributed Raft Consensus in C++"`, select `"Systems & OS"`, set max capacity to 3, and submit.
-4. **Applicant Workflow**:
-   - Logout and log in as **Diya Verma** (`diya@example.com`).
-   - Find Aarav's project, click **Apply to Join Team**, enter a pitch note, and submit.
-   - Go to **My Applications** (`/my-applications`) to see the pending application status.
-5. **Review & Transactional Acceptance**:
-   - Log back in as **Aarav Sharma**.
-   - Navigate to **My Projects** (`/my-projects`).
-   - View Diya's incoming application and click **Accept**.
-   - Verify that Diya is immediately added to the team roster and the project capacity increments transactionally.
-6. **OS & Concurrency Simulator**:
-   - Click **OS Simulator** in the top navigation (`/os-demo`).
-   - Toggle between **FCFS**, **Priority with Aging**, and **Round Robin**. Examine the visual Gantt charts and average waiting times.
-   - Click the **Deadlock Detection** tab to inspect the Wait-For Graph cycle detection and victim resolution.
-   - Click the **Production ACID Concurrency** tab to inspect the `SELECT ... FOR UPDATE` row-level locking implementation.
-
----
-
-## 📂 Project Structure
-
+or in two terminals:
+```powershell
+cd backend;  python app.py          # API  -> http://127.0.0.1:5000/api/health
+cd frontend; npm run dev            # App  -> http://127.0.0.1:5173
 ```
-TeamForge/
-├── backend-cpp/
-│   ├── src/
-│   │   ├── algorithms/
-│   │   │   ├── scheduler.hpp          # FCFS, Priority Aging, Round Robin algorithms
-│   │   │   └── deadlock_detector.hpp  # Wait-For Graph cycle detection & abortion
-│   │   └── main.cpp                   # Crow REST API endpoints, CORS, transactions
-│   ├── build-msvc/                    # Visual Studio build directory
-│   └── CMakeLists.txt
-├── frontend/
-│   ├── src/
-│   │   ├── components/                # Navbar, Footer, ProjectCard, Modal, Toast
-│   │   ├── context/                   # AuthContext (token & user state)
-│   │   ├── pages/                     # Landing, Login, Register, Projects, Details,
-│   │   │                              # CreateProject, MyProjects, MyApplications,
-│   │   │                              # Profile, OSDemo
-│   │   ├── services/api.js            # Unified backend API client
-│   │   ├── App.jsx                    # Route configuration & protected route guards
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-├── database/
-│   ├── migrations/
-│   │   └── 001_schema_hardening.sql   # Hardened constraints & profile additions
-│   ├── schema.sql                     # Full canonical DDL
-│   └── seed.sql                       # Seed data with 600,000-iter PBKDF2 hashes
-└── docs/                              # Architecture, Audit & Feature Matrix
+Open **http://127.0.0.1:5173**. Seeded demo accounts (development only), password `Password123!`:
+`aditya@example.com`, `riya@example.com`, `karan@example.com`, `arjun@example.com`, `neha@example.com`, `kabir@example.com`, `maya@example.com`, `ishaan@example.com`.
+There is no site-wide admin account; team-level roles (owner / admin / member) are per team (e.g. Riya is admin of Hackathon Crew). These demo accounts exist only in the seed data - never use that password anywhere real.
+If you do not want to use your own MySQL, `start.bat` can run a private dev instance on port 3307 (set `DB_PORT=3307`, empty `DB_PASSWORD` in `backend\.env`); automated tests always use their own throw-away database.
+The frontend reads the API address from `VITE_API_URL` (default `http://127.0.0.1:5000/api`, see `frontend\.env.example`).
+
+## Tests
+```powershell
+cd backend
+python -m unittest discover -s tests -t .      # 116 tests; uses a throw-away database teamforge_test_<pid>, dropped on exit
+cd ..\frontend; npm run build                  # production build check
 ```
+Browser/API end-to-end scripts: `backend\tests\e2e_workflow.py` and `e2e_browser.py` (need `pip install playwright` and Edge; run them against a **throw-away** database - see `AI_LOGS\TEST_REPORT.md`).
+Regenerate seed data: `python scripts\make_seed.py`.
+
+## Documentation
+`AI_LOGS\ARCHITECTURE.md`, `API_CONTRACTS.md`, `FEATURE_MATRIX.md`, `WORKER_ASSIGNMENTS.md`, `TEST_REPORT.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`.
