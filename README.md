@@ -42,6 +42,8 @@ cd frontend; npm run dev            # App  -> http://127.0.0.1:5173
 ```
 Open **http://127.0.0.1:5173**. Seeded demo accounts (development only), password `Password123!`:
 `aditya@example.com`, `riya@example.com`, `karan@example.com`, `arjun@example.com`, `neha@example.com`, `kabir@example.com`, `maya@example.com`, `ishaan@example.com`.
+There is no site-wide admin account; team-level roles (owner / admin / member) are per team (e.g. Riya is admin of Hackathon Crew). These demo accounts exist only in the seed data - never use that password anywhere real.
+If you do not want to use your own MySQL, `start.bat` can run a private dev instance on port 3307 (set `DB_PORT=3307`, empty `DB_PASSWORD` in `backend\.env`); automated tests always use their own throw-away database.
 The frontend reads the API address from `VITE_API_URL` (default `http://127.0.0.1:5000/api`, see `frontend\.env.example`).
 
 ## Tests
